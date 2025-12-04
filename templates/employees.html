@@ -1,0 +1,811 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Employés{% endblock %}
+
+{% block content %}
+<!-- Styles personnalisés -->
+<style>
+    .stat-card {
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .stat-card h3 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+    .stat-card .value {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+    .table th {
+        cursor: pointer;
+    }
+    .table th:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Gestion des Employés</h1>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+            <i class="fas fa-plus me-1"></i> Ajouter un employé
+        </button>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card bg-primary text-white">
+                <h3>Total Employés</h3>
+                <div class="value" id="totalEmployees">0</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-success text-white">
+                <h3>Ancienneté Moyenne</h3>
+                <div class="value" id="avgSeniority">0 ans</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des employés -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Liste des Employés</h5>
+            <div class="input-group" style="width: 300px;">
+                <input type="text" id="searchInput" class="form-control" placeholder="Rechercher...">
+                <button class="btn btn-outline-secondary" type="button" id="searchButton">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+    <table class="table table-hover" id="employeesTable">
+    <thead>
+        <tr>
+            <th data-sort="nom">Nom <i class="fas fa-sort"></i></th>
+            <th data-sort="prenom">Prénom <i class="fas fa-sort"></i></th>
+            <th data-sort="email">Email <i class="fas fa-sort"></i></th>
+            <th data-sort="poste">Poste <i class="fas fa-sort"></i></th>
+            <th data-sort="date_embauche">Date d'embauche <i class="fas fa-sort"></i></th>
+            <th data-sort="anciennete">Ancienneté <i class="fas fa-sort"></i></th>
+            <th data-sort="adresse.ville">Ville <i class="fas fa-sort"></i></th>
+            <th data-sort="tel">Téléphone <i class="fas fa-sort"></i></th>
+            <th data-sort="prime">Prime <i class="fas fa-sort"></i></th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="employeesTableBody">
+        <!-- Rempli dynamiquement par JavaScript -->
+    </tbody>
+</table>
+</div>
+        </div>
+    </div>
+
+   <!-- Graphiques -->
+<div class="row mt-4">
+    <div class="col-xl-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Répartition par poste</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-pie pt-4">
+                    <canvas id="positionsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top 10 par ancienneté</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-bar">
+                    <canvas id="seniorityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Primes moyennes par poste</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-bar">
+                    <canvas id="primesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajout d'employé -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ajouter un employé</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="employeeForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nom</label>
+                            <input type="text" class="form-control" name="lastName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Prénom</label>
+                            <input type="text" class="form-control" name="firstName" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Poste</label>
+                        <input type="text" class="form-control" name="position" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Ville</label>
+                            <input type="text" class="form-control" name="ville" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Code Postal</label>
+                            <input type="text" class="form-control" name="codePostal" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edition d'employé -->
+<div class="modal fade" id="editEmployeeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editer un employé</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editEmployeeForm">
+                <input type="hidden" name="_id" id="employeeId">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nom</label>
+                            <input type="text" class="form-control" name="nom" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Prénom</label>
+                            <input type="text" class="form-control" name="prenom" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Poste</label>
+                        <input type="text" class="form-control" name="poste" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" class="form-control" name="tel">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Prime</label>
+                        <input type="number" step="0.01" class="form-control" name="prime">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Ville</label>
+                            <input type="text" class="form-control" name="ville" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Code Postal</label>
+                            <input type="text" class="form-control" name="codepostal" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date d'embauche</label>
+                        <input type="date" class="form-control" name="date_embauche" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ancienneté (années)</label>
+                        <input type="number" class="form-control" name="anciennete" min="0" step="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let employeesData = []; // Stocker les données des employés
+    let currentSort = { column: 'nom', direction: 'asc' };
+
+    // Charger la liste des employés
+    async function loadEmployees() {
+        try {
+            showLoading(true);
+            const response = await fetch('/api/employees');
+            const data = await response.json();
+            
+            if (data.status !== 'success') {
+                throw new Error(data.message || 'Erreur lors du chargement des employés');
+            }
+
+            employeesData = data.data;
+            updateStats(employeesData);
+            renderEmployeesTable(employeesData);
+            updateCharts(employeesData);
+            
+        } catch (error) {
+            console.error('Erreur:', error);
+            showAlert('Erreur lors du chargement des employés', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    // Afficher/masquer le chargement
+    function showLoading(show) {
+        const loading = document.getElementById('loadingOverlay');
+        if (loading) {
+            loading.style.display = show ? 'flex' : 'none';
+        }
+    }
+
+    // Afficher une alerte
+    function showAlert(message, type = 'info') {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.role = 'alert';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        
+        const container = document.querySelector('.container-fluid.py-4');
+        container.insertBefore(alertDiv, container.firstChild);
+        
+        // Supprimer l'alerte après 5 secondes
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+
+    // Mettre à jour les statistiques
+    function updateStats(employees) {
+        document.getElementById('totalEmployees').textContent = employees.length;
+        
+        const avgSeniority = employees.length > 0 
+            ? (employees.reduce((sum, emp) => sum + (emp.anciennete || 0), 0) / employees.length).toFixed(1)
+            : 0;
+        document.getElementById('avgSeniority').textContent = `${avgSeniority} ans`;
+    }
+
+    function renderEmployeesTable(employees) {
+    const tbody = document.getElementById('employeesTableBody');
+    tbody.innerHTML = '';
+    
+    if (!employees || employees.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="10" class="text-center">Aucun employé trouvé</td>';
+        tbody.appendChild(tr);
+        return;
+    }
+
+    // Afficher les données brutes pour le débogage
+    console.log('Données des employés reçues :', employees);
+
+    employees.forEach(emp => {
+        // Afficher les données de chaque employé pour le débogage
+        console.log('Données de l\'employé :', emp);
+        
+        // Formater la date d'embauche
+        let dateEmbauche = 'N/A';
+        if (emp.date_embauche) {
+            if (typeof emp.date_embauche === 'object' && emp.date_embauche.$date) {
+                // Si c'est un objet Date MongoDB
+                dateEmbauche = new Date(emp.date_embauche.$date).toLocaleDateString();
+            } else if (typeof emp.date_embauche === 'string') {
+                // Si c'est déjà une chaîne formatée
+                dateEmbauche = emp.date_embauche;
+            } else if (emp.date_embauche instanceof Date) {
+                // Si c'est un objet Date JavaScript
+                dateEmbauche = emp.date_embauche.toLocaleDateString();
+            }
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${emp.nom || 'N/A'}</td>
+            <td>${emp.prenom || 'N/A'}</td>
+            <td>${emp.email || 'N/A'}</td>
+            <td>${emp.poste || 'Non spécifié'}</td>
+            <td>${dateEmbauche}</td>
+            <td>${emp.anciennete || 0} an(s)</td>
+            <td>${emp.adresse?.ville || 'N/A'}</td>
+            <td>${emp.tel || 'N/A'}</td>
+            <td>${emp.prime !== undefined ? emp.prime + ' €' : 'N/A'}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary me-1 edit-employee" data-id="${emp._id}">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger delete-employee" data-id="${emp._id}">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+   function updateCharts(employees) {
+    // Répartition par poste
+    const positions = {};
+    const primesParPoste = {}; // Pour calculer la prime moyenne par poste
+    
+    employees.forEach(emp => {
+        const poste = emp.poste || 'Non spécifié';
+        positions[poste] = (positions[poste] || 0) + 1;
+        
+        // Calcul des primes par poste
+        if (!primesParPoste[poste]) {
+            primesParPoste[poste] = { total: 0, count: 0 };
+        }
+        primesParPoste[poste].total += parseFloat(emp.prime || 0);
+        primesParPoste[poste].count += 1;
+    });
+
+    // Safely destroy existing charts if they exist
+    if (window.positionsChart && typeof window.positionsChart.destroy === 'function') {
+        window.positionsChart.destroy();
+    }
+    if (window.seniorityChart && typeof window.seniorityChart.destroy === 'function') {
+        window.seniorityChart.destroy();
+    }
+    if (window.primesChart && typeof window.primesChart.destroy === 'function') {
+        window.primesChart.destroy();
+    }
+
+    // 1. Graphique des postes (camembert)
+    const positionsCtx = document.getElementById('positionsChart').getContext('2d');
+    window.positionsChart = new Chart(positionsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(positions),
+            datasets: [{
+                data: Object.values(positions),
+                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                title: { display: true, text: 'Répartition par poste' }
+            }
+        }
+    });
+
+    // 2. Graphique d'ancienneté (top 10)
+    const sortedBySeniority = [...employees]
+        .sort((a, b) => (b.anciennete || 0) - (a.anciennete || 0))
+        .slice(0, 10);
+
+    const seniorityCtx = document.getElementById('seniorityChart').getContext('2d');
+    window.seniorityChart = new Chart(seniorityCtx, {
+        type: 'bar',
+        data: {
+            labels: sortedBySeniority.map(emp => 
+                `${emp.prenom?.charAt(0) || ''} ${emp.nom || 'Inconnu'}`.trim()
+            ),
+            datasets: [{
+                label: 'Années d\'ancienneté',
+                data: sortedBySeniority.map(emp => emp.anciennete || 0),
+                backgroundColor: 'rgba(78, 115, 223, 0.7)',
+                borderColor: 'rgba(78, 115, 223, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Années d\'ancienneté' },
+                    ticks: { stepSize: 1 }
+                }
+            },
+            plugins: {
+                title: { display: true, text: 'Top 10 par ancienneté' },
+                legend: { display: false }
+            }
+        }
+    });
+
+    // 3. Graphique des primes moyennes par poste
+    const primesCtx = document.getElementById('primesChart').getContext('2d');
+    const primesByPosition = {};
+    
+    // Calculate total and count for each position
+    employees.forEach(emp => {
+        const poste = emp.poste || 'Non spécifié';
+        const prime = parseFloat(emp.prime) || 0;
+        
+        if (!primesByPosition[poste]) {
+            primesByPosition[poste] = {
+                total: 0,
+                count: 0
+            };
+        }
+        
+        primesByPosition[poste].total += prime;
+        primesByPosition[poste].count += 1;
+    });
+    
+    // Calculate average and prepare data for chart
+    const positionNames = Object.keys(primesByPosition);
+    const avgPrimes = positionNames.map(poste => 
+        (primesByPosition[poste].total / primesByPosition[poste].count).toFixed(2)
+    );
+
+    // Destroy existing chart if it exists
+    if (window.primesChart && typeof window.primesChart.destroy === 'function') {
+        window.primesChart.destroy();
+    }
+
+    // Create new chart
+    window.primesChart = new Chart(primesCtx, {
+        type: 'bar',
+        data: {
+            labels: positionNames,
+            datasets: [{
+                label: 'Prime moyenne (€)',
+                data: avgPrimes,
+                backgroundColor: 'rgba(54, 185, 204, 0.7)',
+                borderColor: 'rgba(54, 185, 204, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Montant (€)'
+                    }
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Primes moyennes par poste'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.parsed.y} €`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+    // Gérer la recherche
+    document.getElementById('searchButton').addEventListener('click', searchEmployees);
+    document.getElementById('searchInput').addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            searchEmployees();
+        }
+    });
+
+    function searchEmployees() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        if (!searchTerm) {
+            renderEmployeesTable(employeesData);
+            return;
+        }
+        
+        const filtered = employeesData.filter(emp => 
+            (emp.nom && emp.nom.toLowerCase().includes(searchTerm)) ||
+            (emp.prenom && emp.prenom.toLowerCase().includes(searchTerm)) ||
+            (emp.email && emp.email.toLowerCase().includes(searchTerm)) ||
+            (emp.poste && emp.poste.toLowerCase().includes(searchTerm)) ||
+            (emp.adresse?.ville && emp.adresse.ville.toLowerCase().includes(searchTerm))
+        );
+        
+        renderEmployeesTable(filtered);
+    }
+
+    // Gérer le tri des colonnes
+    document.querySelectorAll('#employeesTable th[data-sort]').forEach(header => {
+        header.addEventListener('click', function() {
+            const column = this.getAttribute('data-sort');
+            
+            // Changer la direction si c'est la même colonne
+            if (currentSort.column === column) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = column;
+                currentSort.direction = 'asc';
+            }
+            
+            // Mettre à jour les icônes de tri
+            document.querySelectorAll('#employeesTable th').forEach(th => {
+                const icon = th.querySelector('i');
+                if (icon) {
+                    icon.className = 'fas fa-sort';
+                }
+            });
+            
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.className = currentSort.direction === 'asc' 
+                    ? 'fas fa-sort-up' 
+                    : 'fas fa-sort-down';
+            }
+            
+            // Trier les données
+            sortEmployees();
+        });
+    });
+
+    function sortEmployees() {
+        const { column, direction } = currentSort;
+        
+        employeesData.sort((a, b) => {
+            let valueA = getNestedValue(a, column);
+            let valueB = getNestedValue(b, column);
+            
+            // Gérer les valeurs nulles ou non définies
+            if (valueA === undefined || valueA === null) valueA = '';
+            if (valueB === undefined || valueB === null) valueB = '';
+            
+            // Convertir en chaîne pour la comparaison
+            valueA = String(valueA).toLowerCase();
+            valueB = String(valueB).toLowerCase();
+            
+            if (valueA < valueB) return direction === 'asc' ? -1 : 1;
+            if (valueA > valueB) return direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+        
+        renderEmployeesTable(employeesData);
+    }
+
+    // Fonction utilitaire pour accéder aux propriétés imbriquées
+    function getNestedValue(obj, path) {
+        return path.split('.').reduce((o, p) => o && o[p], obj);
+    }
+
+    // Gérer l'ajout d'un employé
+    document.getElementById('employeeForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            firstName: this.querySelector('[name="firstName"]').value.trim(),
+            lastName: this.querySelector('[name="lastName"]').value.trim(),
+            email: this.querySelector('[name="email"]').value.trim(),
+            position: this.querySelector('[name="position"]').value.trim(),
+            adresse: {
+                ville: this.querySelector('[name="ville"]').value.trim(),
+                codepostal: this.querySelector('[name="codePostal"]').value.trim()
+            }
+        };
+
+        try {
+            showLoading(true);
+            const response = await fetch('/api/employees', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (response.status === 201) {
+                // Fermer le modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addEmployeeModal'));
+                modal.hide();
+                
+                // Réinitialiser le formulaire
+                this.reset();
+                
+                // Recharger la liste des employés
+                await loadEmployees();
+                
+                // Afficher un message de succès
+                showAlert('Employé ajouté avec succès', 'success');
+            } else {
+                throw new Error(data.message || 'Erreur lors de l\'ajout de l\'employé');
+            }
+        } catch (error) {
+            console.error('Erreur:', error);
+            showAlert(error.message || 'Erreur lors de l\'ajout de l\'employé', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    });
+
+
+    // Handle edit employee button click
+document.addEventListener('click', async function(e) {
+    // Edit button click
+    if (e.target.closest('.edit-employee')) {
+        const employeeId = e.target.closest('.edit-employee').dataset.id;
+        await openEditEmployeeModal(employeeId);
+    }
+    
+    // Delete button click
+    if (e.target.closest('.delete-employee')) {
+        const employeeId = e.target.closest('.delete-employee').dataset.id;
+        if (confirm('Êtes-vous sûr de vouloir supprimer cet employé ?')) {
+            await deleteEmployee(employeeId);
+        }
+    }
+});
+
+// Open edit modal with employee data
+async function openEditEmployeeModal(employeeId) {
+    try {
+        showLoading(true);
+        const response = await fetch(`/api/employees/${employeeId}`);
+        const data = await response.json();
+        
+        if (data.status !== 'success') {
+            throw new Error(data.message || 'Erreur lors du chargement des données de l\'employé');
+        }
+
+        const employee = data.data;
+        const form = document.getElementById('editEmployeeForm');
+        
+        // Fill form with employee data
+        form.elements['_id'].value = employee._id;
+        form.elements['nom'].value = employee.nom || '';
+        form.elements['prenom'].value = employee.prenom || '';
+        form.elements['email'].value = employee.email || '';
+        form.elements['poste'].value = employee.poste || '';
+        form.elements['tel'].value = employee.tel || '';
+        form.elements['prime'].value = employee.prime || '';
+        form.elements['ville'].value = employee.adresse?.ville || '';
+        form.elements['codepostal'].value = employee.adresse?.codepostal || '';
+        
+        // Format date for input[type="date"]
+        let hireDate = employee.date_embauche;
+        if (hireDate) {
+            if (typeof hireDate === 'string') {
+                // If it's already a string, use it directly
+                form.elements['date_embauche'].value = hireDate.split('T')[0];
+            } else if (hireDate.$date) {
+                // If it's a MongoDB date object
+                form.elements['date_embauche'].value = new Date(hireDate.$date).toISOString().split('T')[0];
+            }
+        }
+        
+        form.elements['anciennete'].value = employee.anciennete || '';
+
+        // Show the modal
+        const modal = new bootstrap.Modal(document.getElementById('editEmployeeModal'));
+        modal.show();
+        
+    } catch (error) {
+        console.error('Erreur:', error);
+        showAlert('Erreur lors du chargement des données de l\'employé', 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Handle edit form submission
+document.getElementById('editEmployeeForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const employeeData = {
+        nom: formData.get('nom'),
+        prenom: formData.get('prenom'),
+        email: formData.get('email'),
+        poste: formData.get('poste'),
+        tel: formData.get('tel'),
+        prime: parseFloat(formData.get('prime')) || 0,
+        date_embauche: formData.get('date_embauche'),
+        anciennete: parseInt(formData.get('anciennete')) || 0,
+        adresse: {
+            ville: formData.get('ville'),
+            codepostal: formData.get('codepostal')
+        }
+    };
+
+    try {
+        showLoading(true);
+        const response = await fetch(`/api/employees/${formData.get('_id')}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(employeeData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Close the modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editEmployeeModal'));
+            modal.hide();
+            
+            // Refresh the employee list
+            await loadEmployees();
+            showAlert('Employé mis à jour avec succès', 'success');
+        } else {
+            throw new Error(data.message || 'Erreur lors de la mise à jour de l\'employé');
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        showAlert(error.message || 'Erreur lors de la mise à jour de l\'employé', 'danger');
+    } finally {
+        showLoading(false);
+    }
+});
+
+// Delete employee
+async function deleteEmployee(employeeId) {
+    try {
+        showLoading(true);
+        const response = await fetch(`/api/employees/${employeeId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Refresh the employee list
+            await loadEmployees();
+            showAlert('Employé supprimé avec succès', 'success');
+        } else {
+            throw new Error(data.message || 'Erreur lors de la suppression de l\'employé');
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        showAlert(error.message || 'Erreur lors de la suppression de l\'employé', 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+    // Initialiser le chargement des employés
+    loadEmployees();
+});
+</script>
+{% endblock %}

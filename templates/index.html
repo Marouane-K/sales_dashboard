@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de Bord des Ventes{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Tableau de Bord des Ventes</h1>
+        <div class="text-muted small" id="last-update"></div>
+    </div>
+
+    <!-- Cartes KPI -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+        <div class="col">
+            <div class="card h-100 border-start-lg border-primary">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="small text-muted">Ventes totales</div>
+                            <div class="h4 mb-0" id="total-sales">-</div>
+                        </div>
+                        <div class="ms-2">
+                            <i class="fas fa-shopping-cart fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 border-start-lg border-success">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="small text-muted">Chiffre d'affaires</div>
+                            <div class="h4 mb-0" id="total-revenue">-</div>
+                        </div>
+                        <div class="ms-2">
+                            <i class="fas fa-euro-sign fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 border-start-lg border-info">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="small text-muted">Clients uniques</div>
+                            <div class="h4 mb-0" id="unique-customers">-</div>
+                        </div>
+                        <div class="ms-2">
+                            <i class="fas fa-users fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 border-start-lg border-warning">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="small text-muted">Panier moyen</div>
+                            <div class="h4 mb-0" id="avg-order-value">-</div>
+                        </div>
+                        <div class="ms-2">
+                            <i class="fas fa-shopping-basket fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques principaux -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-8">
+            <div class="card h-100">
+                <div class="card-header bg-white py-2">
+                    <h5 class="mb-0">Évolution des ventes</h5>
+                </div>
+                <div class="card-body p-2 p-sm-3">
+                    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                        <canvas id="sales-trend-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Top 5 des produits</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="topProductsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="d-none d-sm-inline">Par CA</span>
+                            <span class="d-inline d-sm-none">CA</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="topProductsDropdown">
+                            <li><a class="dropdown-item active" href="#" data-sort="revenue">Par CA</a></li>
+                            <li><a class="dropdown-item" href="#" data-sort="quantity">Par quantité</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body p-2 p-sm-3">
+                    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                        <canvas id="top-products-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deuxième ligne de graphiques -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white py-2">
+                    <h5 class="mb-0">Performance par magasin</h5>
+                </div>
+                <div class="card-body p-2 p-sm-3">
+                    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                        <canvas id="store-stats-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white py-2">
+                    <h5 class="mb-0">Utilisation des coupons</h5>
+                </div>
+                <div class="card-body p-2 p-sm-3">
+                    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                        <canvas id="coupon-usage-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des employés -->
+    <div class="card mb-4">
+        <div class="card-header bg-white py-2 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+            <h5 class="mb-2 mb-sm-0">Liste des employés</h5>
+            <div class="d-flex">
+                <a href="/export/csv/sales" class="btn btn-sm btn-outline-primary me-2" title="Exporter en CSV">
+                    <i class="fas fa-download d-sm-none"></i>
+                    <span class="d-none d-sm-inline"><i class="fas fa-download me-1"></i>CSV</span>
+                </a>
+                <a href="/export/pdf/report" class="btn btn-sm btn-outline-danger" title="Exporter en PDF">
+                    <i class="fas fa-file-pdf d-sm-none"></i>
+                    <span class="d-none d-sm-inline"><i class="fas fa-file-pdf me-1"></i>PDF</span>
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-nowrap">Nom</th>
+                            <th class="text-nowrap">Prénom</th>
+                            <th class="d-none d-md-table-cell">Ville</th>
+                            <th class="d-none d-lg-table-cell">Ancienneté</th>
+                            <th class="text-nowrap"><span class="d-none d-md-inline">Code </span>Postal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employees-tbody" class="small">
+                        <!-- Rempli dynamiquement par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Configuration responsive pour Chart.js
+    Chart.defaults.font.size = window.innerWidth < 768 ? 10 : 12;
+    Chart.defaults.plugins.legend.display = true;
+    Chart.defaults.plugins.legend.position = 'bottom';
+    
+    // Redimensionnement des graphiques au redimensionnement de la fenêtre
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            // Mise à jour de la taille de la police en fonction de la largeur de l'écran
+            Chart.defaults.font.size = window.innerWidth < 768 ? 10 : 12;
+            
+            // Rafraîchir les graphiques
+            if (window.dashboard && typeof window.dashboard.refreshCharts === 'function') {
+                window.dashboard.refreshCharts();
+            }
+        }, 250);
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

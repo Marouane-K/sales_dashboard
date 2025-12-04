@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SohMar™ - Gestion Commerciale</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Nouvelle palette de couleurs moderne */
+            --primary-color: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #4338ca;
+            --secondary-color: #10b981;
+            --accent-color: #3b82f6;
+            --light-color: #f9fafb;
+            --dark-color: #111827;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Typographie améliorée */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--light-color);
+            color: var(--gray-900);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+        
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; }
+        h3 { font-size: 1.75rem; }
+        h4 { font-size: 1.5rem; }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.75rem; }
+            h3 { font-size: 1.5rem; }
+            h4 { font-size: 1.25rem; }
+        }
+        
+        /* Navigation améliorée */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 0;
+            transition: var(--transition);
+        }
+        
+        .navbar.scrolled {
+            padding: 0.5rem 0;
+            box-shadow: var(--shadow);
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            color: var(--primary-color) !important;
+            font-size: 1.75rem;
+            letter-spacing: -0.5px;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--gray-700) !important;
+            padding: 0.5rem 1rem !important;
+            margin: 0 0.25rem;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary-color) !important;
+            background: rgba(79, 70, 229, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+        
+        /* Hero section améliorée */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(67, 56, 202, 0.9), rgba(49, 46, 129, 0.9)), 
+                        url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 8rem 0 6rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(79, 70, 229, 0.3), transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.2), transparent 50%);
+            z-index: 0;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin: 0 auto 2.5rem;
+            max-width: 700px;
+            opacity: 0.95;
+            line-height: 1.6;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 2rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background: #4f46e5;
+            border: 2px solid #4f46e5;
+        }
+        
+        .btn-outline-light {
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn-primary:hover {
+            background: #4338ca;
+            border-color: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+            opacity: 0.9;
+            font-weight: 400;
+            line-height: 1.6;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        /* Boutons modernes */
+        .btn {
+            font-weight: 600;
+            border-radius: 0.5rem;
+            padding: 0.75rem 2rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            z-index: -1;
+        }
+        
+        .btn:hover::before {
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn-outline-light {
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        
+        .btn-outline-light:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        /* Cartes de fonctionnalités améliorées */
+        .feature-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            height: 100%;
+            border: 1px solid var(--gray-200);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: var(--transition);
+            z-index: 2;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .feature-card:hover::before {
+            width: 100%;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 70px;
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 1rem;
+            transition: var(--transition);
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+        }
+        
+        .feature-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+            font-size: 1.375rem;
+            transition: var(--transition);
+        }
+        
+        .feature-card:hover .feature-title {
+            color: var(--primary-color);
+        }
+        
+        .feature-card p {
+            color: var(--gray-700);
+            margin-bottom: 0;
+            transition: var(--transition);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            margin: -100px auto 50px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 2rem;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        .login-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--secondary-color);
+            border-radius: 3px;
+        }
+        
+        .form-control {
+            padding: 0.875rem 1.25rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e3e6f0;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            height: auto;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.25);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+            display: block;
+        }
+        
+        .btn-login {
+            background: var(--primary-color);
+            border: none;
+            padding: 0.875rem 1.5rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            color: white;
+            width: 100%;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: var(--secondary-color);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+        
+        .btn-login:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-login:hover::before {
+            width: 100%;
+        }
+        
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 40px 0;
+            margin-top: 80px;
+        }
+        
+        .footer-title {
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--accent-color);
+            padding-left: 5px;
+        }
+        
+        .social-links a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            color: white;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            background: var(--accent-color);
+            transform: translateY(-3px);
+        }
+        
+        /* Styles responsifs améliorés */
+        @media (max-width: 991.98px) {
+            .hero-section {
+                padding: 7rem 0 5rem;
+                background-attachment: scroll;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+                line-height: 1.2;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.125rem;
+                padding: 0 1rem;
+            }
+            
+            .btn {
+                padding: 0.625rem 1.5rem;
+                font-size: 0.9375rem;
+            }
+            
+            .navbar-collapse {
+                background: white;
+                border-radius: 0.5rem;
+                padding: 1rem;
+                margin-top: 1rem;
+                box-shadow: var(--shadow);
+            }
+            
+            .nav-link {
+                padding: 0.75rem 1rem !important;
+                margin: 0.25rem 0;
+            }
+        }
+        
+        @media (max-width: 767.98px) {
+            .hero-section {
+                padding: 6rem 0 4rem;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                width: 100%;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .feature-card {
+                padding: 1.75rem 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .feature-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+            
+            .feature-title {
+                font-size: 1.25rem;
+            }
+        }
+        
+        @media (max-width: 575.98px) {
+            .hero-title {
+                font-size: 1.75rem;
+            }
+            
+            .login-card {
+                margin: 0 auto 2rem;
+                padding: 1.5rem;
+                border-radius: 0.75rem;
+            }
+            
+            .section-title {
+                font-size: 1.75rem;
+            }
+        }
+        
+        /* Team Section */
+        .team-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none !important;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12) !important;
+        }
+        
+        .team-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .team-card .card-body {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .team-card img {
+            transition: transform 0.5s ease, filter 0.5s ease;
+            border: 3px solid white !important;
+        }
+        
+        .team-card:hover img {
+            transform: scale(1.05);
+            filter: brightness(1.05);
+        }
+        
+        .max-w-800 {
+            max-width: 800px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
+            .team-card {
+                margin: 0 auto 2rem;
+                max-width: 400px;
+            }
+            
+            .team-card:hover {
+                transform: none;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation améliorée -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="#">SohMar<sup>™</sup></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Fonctionnalités</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#team">Équipe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                        <a href="#login" class="btn btn-primary">Connexion Admin</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section améliorée -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Découvrez SohMar™</h1>
+                <p class="hero-subtitle">La solution tout-en-un pour optimiser la gestion commerciale de votre entreprise avec des outils puissants et une interface intuitive.</p>
+                <div class="btn-group">
+                    <a href="#features" class="btn btn-primary">
+                        <i class="fas fa-rocket me-2"></i>Découvrir les fonctionnalités
+                    </a>
+                    <a href="#contact" class="btn btn-outline-light">
+                        <i class="fas fa-paper-plane me-2"></i>Nous contacter
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vague décorative -->
+        <div class="wave-shape">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                <path fill="#ffffff" fill-opacity="1" d="M0,64L48,69.3C96,75,192,85,288,90.7C384,96,480,96,576,85.3C672,75,768,53,864,48C960,43,1056,53,1152,58.7C1248,64,1344,64,1392,64L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Login Card -->
+    <div class="container">
+        <div class="login-card" id="login">
+            <h3 class="login-title">Espace Administrateur</h3>
+            <form method="POST" action="{{ url_for('login') }}">
+                {{ form.hidden_tag() }}  <!-- Ajoute le jeton CSRF -->
+                <div class="mb-3">
+                    {{ form.username(class="form-control", placeholder="Nom d'utilisateur") }}
+                    {% if form.username.errors %}
+                        <div class="text-danger">{{ form.username.errors[0] }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    {{ form.password(class="form-control", placeholder="Mot de passe") }}
+                    {% if form.password.errors %}
+                        <div class="text-danger">{{ form.password.errors[0] }}</div>
+                    {% endif %}
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-login">Se connecter</button>
+                </div>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} mt-3">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Features Section améliorée -->
+    <section class="py-5 position-relative overflow-hidden" id="features" style="background-color: var(--light-color);">
+        <div class="container position-relative">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary-soft text-primary rounded-pill px-3 py-2 mb-3 d-inline-flex align-items-center">
+                    <i class="fas fa-star me-2"></i>Fonctionnalités
+                </span>
+                <h2 class="section-title mb-3">Découvrez nos solutions <span class="text-primary">innovantes</span></h2>
+                <p class="lead text-muted max-w-700 mx-auto">
+                    SohMar™ intègre des outils puissants pour simplifier et optimiser la gestion de votre entreprise.
+                </p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4 class="feature-title">Tableau de Bord Intelligent</h4>
+                        <p>Visualisez vos performances commerciales en temps réel avec des graphiques interactifs et des indicateurs clés personnalisables.</p>
+                        <a href="#" class="btn btn-link text-primary p-0 mt-3">En savoir plus <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4 class="feature-title">Gestion des Employés</h4>
+                        <p>Optimisez la gestion de votre équipe avec des outils complets pour les profils, les rôles et les autorisations d'accès.</p>
+                        <a href="#" class="btn btn-link text-primary p-0 mt-3">En savoir plus <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <h4 class="feature-title">Gestion des Produits</h4>
+                        <p>Suivez votre inventaire en temps réel, gérez les stocks et les fournisseurs avec une interface intuitive et complète.</p>
+                        <a href="#" class="btn btn-link text-primary p-0 mt-3">En savoir plus <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="#" class="btn btn-outline-primary">
+                    <i class="fas fa-list-ul me-2"></i>Voir toutes les fonctionnalités
+                </a>
+            </div>
+        </div>
+        
+        <!-- Éléments de décorations -->
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="z-index: -1;">
+            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDIpIj48L3JlY3Q+CiAgPHBhdGggZD0iTTAgMEwxMDAgMTAwTDAgMTAwWiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjAyKSI+PC9wYXRoPgo8L3N2Zz4=');"></div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="py-5 bg-white" id="team">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Notre Équipe</h2>
+                <p class="lead text-muted">Les développeurs derrière SohMar</p>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5 mb-4">
+                    <div class="card border-0 shadow-sm h-100 team-card">
+                        <div class="card-body text-center p-4">
+                            <div class="position-relative mb-3">
+                                <img src="https://ui-avatars.com/api/?name=Marouane+KRIR&background=4e73df&color=fff&size=150" 
+                                     class="rounded-circle img-thumbnail border-0 shadow" 
+                                     width="120" 
+                                     alt="Marouane KRIR">
+                                <div class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2">
+                                    <i class="fas fa-code"></i>
+                                </div>
+                            </div>
+                            <h4 class="mb-1 fw-bold">Marouane KRIR</h4>
+                            <p class="text-primary mb-3">Développeur Full Stack</p>
+                            <p class="text-muted mb-4">Expert en développement backend et architecture logicielle</p>
+                            <div class="d-flex justify-content-center gap-3">
+                                <a href="https://www.linkedin.com/in/marouane-krir" 
+                                   class="btn btn-outline-primary btn-sm rounded-pill px-3" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer">
+                                    <i class="fab fa-linkedin-in me-1"></i> LinkedIn
+                                </a>
+                                <a href="https://github.com/marouanekrir" 
+                                   class="btn btn-outline-dark btn-sm rounded-pill px-3" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer">
+                                    <i class="fab fa-github me-1"></i> GitHub
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-5 mb-4">
+                    <div class="card border-0 shadow-sm h-100 team-card">
+                        <div class="card-body text-center p-4">
+                            <div class="position-relative mb-3">
+                                <img src="https://ui-avatars.com/api/?name=Sohayb+KEZZOULI&background=1cc88a&color=fff&size=150" 
+                                     class="rounded-circle img-thumbnail border-0 shadow" 
+                                     width="120" 
+                                     alt="Sohayb KEZZOULI">
+                                <div class="position-absolute bottom-0 end-0 bg-success text-white rounded-circle p-2">
+                                    <i class="fas fa-paint-brush"></i>
+                                </div>
+                            </div>
+                            <h4 class="mb-1 fw-bold">Sohayb KEZZOULI</h4>
+                            <p class="text-success mb-3">Développeur Frontend & UI/UX</p>
+                            <p class="text-muted mb-4">Spécialiste en expérience utilisateur et interfaces modernes</p>
+                            <div class="d-flex justify-content-center gap-3">
+                                <a href="https://www.linkedin.com/in/sohayb-kezzouli" 
+                                   class="btn btn-outline-success btn-sm rounded-pill px-3" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer">
+                                    <i class="fab fa-linkedin-in me-1"></i> LinkedIn
+                                </a>
+                                <a href="https://github.com/sohaybkezzouli" 
+                                   class="btn btn-outline-dark btn-sm rounded-pill px-3" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer">
+                                    <i class="fab fa-github me-1"></i> GitHub
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <h3 class="fw-bold mb-3">Notre Collaboration</h3>
+                <p class="lead text-muted max-w-800 mx-auto">
+                    Marouane et Sohayb ont uni leurs compétences pour créer SohMar™, une solution complète 
+                    qui allie puissance technique et design élégant pour répondre aux besoins des entreprises modernes.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="py-5 bg-light" id="contact">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mx-auto text-center">
+                    <h2 class="fw-bold mb-4">Contactez-nous</h2>
+                    <p class="lead mb-5">Vous avez des questions ? Notre équipe est là pour vous aider.</p>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <i class="fas fa-phone fa-2x mb-3 text-primary"></i>
+                                <h5>Téléphone</h5>
+                                <p class="mb-0">05 25 00 00 00</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <i class="fas fa-envelope fa-2x mb-3 text-primary"></i>
+                                <h5>Email</h5>
+                                <p class="mb-0">contact@sohmar.com</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <i class="fas fa-map-marker-alt fa-2x mb-3 text-primary"></i>
+                                <h5>Adresse</h5>
+                                <p class="mb-0">123 Rue du Rabat, Maroc</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h5 class="footer-title">SohMar<sup>™</sup></h5>
+                    <p>La solution tout-en-un pour la gestion commerciale de votre entreprise.</p>
+                    <div class="social-links mt-3">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4 mb-md-0">
+                    <h5 class="footer-title">Liens rapides</h5>
+                    <div class="footer-links">
+                        <a href="#">Accueil</a>
+                        <a href="#features">Fonctionnalités</a>
+                        <a href="#contact">Contact</a>
+                        <a href="#login">Connexion</a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
+                    <h5 class="footer-title">Ressources</h5>
+                    <div class="footer-links">
+                        <a href="#">Documentation</a>
+                        <a href="#">Centre d'aide</a>
+                        <a href="#">Blog</a>
+                        <a href="#">Tutoriels</a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-title">Légal</h5>
+                    <div class="footer-links">
+                        <a href="#">Conditions d'utilisation</a>
+                        <a href="#">Politique de confidentialité</a>
+                        <a href="#">Mentions légales</a>
+                        <a href="#">CGV</a>
+                    </div>
+                </div>
+            </div>
+            <hr class="mt-4 mb-4" style="border-color: rgba(255, 255, 255, 0.1);">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">&copy; 2025 SohMar™. Tous droits réservés.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="mb-0">Conçu avec <i class="fas fa-heart text-danger"></i> par l'équipe SohMar</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Scripts JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialisation des animations AOS
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 800,
+                easing: 'ease-in-out',
+                once: true,
+                mirror: false
+            });
+            
+            // Navbar scroll effect
+            const navbar = document.getElementById('mainNav');
+            if (navbar) {
+                window.addEventListener('scroll', function() {
+                    if (window.scrollY > 50) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                });
+            }
+            
+            // Smooth scrolling pour les liens d'ancrage
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        const headerOffset = 80;
+                        const elementPosition = targetElement.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                        
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                        
+                        // Fermer le menu mobile après le clic
+                        const navbarCollapse = document.querySelector('.navbar-collapse');
+                        if (navbarCollapse.classList.contains('show')) {
+                            const bsCollapse = new bootstrap.Collapse(navbarCollapse, { toggle: false });
+                            bsCollapse.hide();
+                        }
+                    }
+                });
+            });
+            
+            // Animation des cartes au défilement
+            const animateOnScroll = function() {
+                const elements = document.querySelectorAll('.feature-card, .team-card');
+                
+                elements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const windowHeight = window.innerHeight;
+                    
+                    if (elementTop < windowHeight - 100) {
+                        element.style.opacity = '1';
+                        element.style.transform = 'translateY(0)';
+                    }
+                });
+            };
+            
+            // Vérification initiale
+            animateOnScroll();
+            
+            // Vérification au défilement
+            window.addEventListener('scroll', animateOnScroll);
+            
+            // Gestion du formulaire de connexion
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const submitButton = this.querySelector('button[type="submit"]');
+                    const originalText = submitButton.innerHTML;
+                    
+                    // Afficher l'état de chargement
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Connexion en cours...';
+                    
+                    try {
+                        const formData = new FormData(this);
+                        const data = Object.fromEntries(formData);
+                        
+                        const response = await fetch('/admin/login', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(data)
+                        });
+                        
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            // Redirection après connexion réussie
+                            window.location.href = '/dashboard';
+                        } else {
+                            // Afficher un message d'erreur
+                            const errorAlert = `
+                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                    Identifiants incorrects. Veuillez réessayer.
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            `;
+                            
+                            const alertContainer = document.createElement('div');
+                            alertContainer.innerHTML = errorAlert;
+                            this.prepend(alertContainer.firstElementChild);
+                            
+                            // Réactiver le bouton
+                            submitButton.disabled = false;
+                            submitButton.innerHTML = originalText;
+                        }
+                    } catch (error) {
+                        console.error('Erreur:', error);
+                        
+                        // Afficher un message d'erreur générique
+                        const errorAlert = `
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                Une erreur est survenue. Veuillez réessayer plus tard.
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        `;
+                        
+                        const alertContainer = document.createElement('div');
+                        alertContainer.innerHTML = errorAlert;
+                        this.prepend(alertContainer.firstElementChild);
+                        
+                        // Réactiver le bouton
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = originalText;
+                    }
+                });
+            }
+            
+            // Animation des éléments au chargement
+            document.querySelectorAll('.feature-card, .team-card').forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>
